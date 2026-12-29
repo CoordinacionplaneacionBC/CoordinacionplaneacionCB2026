@@ -605,7 +605,7 @@ html.g3d #linea .z3{display:inline}html.g3d #linea .z2{display:none}
 <div id="solo" role="status"><span id="solotxt"></span><button type="button" class="btn primary" data-todos>Ver todos los centros</button></div>
 
 <nav aria-label="Filtros"><div class="wrap">
- <div class="bar"><strong>Territorio, oferta y acceso · 2027 <span>Corte 29 dic 2026</span></strong><div class="links"><a href="#campus">Campus</a><a href="#continuos">Continuos</a><a href="#ritmo">Comparativo</a><a href="#centros">Centros</a><a href="#analisis">Análisis</a><a href="#seguimiento">Seguimiento</a><a href="#transito">Tránsito</a><a href="#destino">Instituciones</a><a href="#mercado">Mercado</a><a href="#hallazgos">Hallazgos</a><a href="#detalle">Detalle</a><a href="#ficha">Ficha</a></div><div class="tools">Comparar con: <span id="cmpseg" class="segs"></span></div></div>
+ <div class="bar"><strong>Territorio, oferta y acceso · 2027 <span>Corte 29 dic 2026</span></strong><div class="links"><a href="#campus">Campus</a><a href="#resumen">Resumen</a><a href="#continuos">Continuos</a><a href="#ritmo">Comparativo</a><a href="#centros">Centros</a><a href="#analisis">Análisis</a><a href="#seguimiento">Seguimiento</a><a href="#transito">Tránsito</a><a href="#destino">Instituciones</a><a href="#mercado">Mercado</a><a href="#hallazgos">Hallazgos</a><a href="#detalle">Detalle</a><a href="#ficha">Ficha</a></div><div class="tools">Comparar con: <span id="cmpseg" class="segs"></span></div></div>
  <div id="filters" style="display:contents"></div>
  <button class="btn" id="clear" type="button">Limpiar filtros</button>
  <button class="btn" id="anim" type="button" aria-pressed="false">⏸ Pausar animaciones</button>
@@ -616,6 +616,13 @@ html.g3d #linea .z3{display:inline}html.g3d #linea .z2{display:none}
 </div></nav>
 
 <main class="wrap">
+<section id="resumen">
+ <div class="sh"><svg class="secart" role="img" aria-label="Podio isométrico" viewBox="0 0 190 130"><polygon points="30,34 54,20 78,34 54,48" fill="#507CB8"/><polygon points="30,34 54,48 54,82 30,68" fill="#27579B"/><polygon points="54,48 78,34 78,68 54,82" fill="#1F467C"/><polygon points="71,30 95,16 119,30 95,44" fill="#F59A5B"/><polygon points="71,30 95,44 95,106 71,92" fill="#EB7A30"/><polygon points="95,44 119,30 119,92 95,106" fill="#B5561A"/><polygon points="112,88 136,74 160,88 136,102" fill="#3DAB9F"/><polygon points="112,88 136,102 136,122 112,108" fill="#118D7F"/><polygon points="136,102 160,88 160,108 136,122" fill="#0D7166"/></svg><div><h2>Resumen para Rectoría: top 3 por cumplimiento de meta</h2><p>Cada centro frente a su propia meta (matriculados ÷ meta). Nuevos al 29 de diciembre de 2026, 8:45 a. m. · continuos al 28 de diciembre de 2026.</p></div></div>
+ <p id="restxt"></p>
+ <div class="two" style="margin-top:14px" id="restop"></div>
+ <p class="note" id="resnota"></p>
+</section>
+
 <div class="kpis" id="kpis"></div>
 <div class="strip" id="strip"></div>
 <p class="note" id="kpinote"></p>
@@ -1412,7 +1419,22 @@ function continuos(){
  const key=x=>x.toLowerCase().normalize('NFD').replace(/[^a-z ]/g,'').replace(/ +/g,' ').trim(),label=new Map();[...A,...BP].forEach(r=>label.set(key(r.prog),r.prog));
  $('#cprog').innerHTML=tabla('Programa',by(r=>key(r.prog),BP).sort((x,y)=>y.mb-x.mb||y.a-x.a),o=>esc(label.get(o.k)));
 }
-function render(){showInfo();syncFilters();kpis();continuos();ritmo();cambios();cards();charts();donut();vs26();promotores();mensual();transit();transitNum();destino();market();table()}
+
+/* ===== Resumen para Rectoría: top 3 por % de cumplimiento (sin filtros; Puerto Boyacá fuera del ranking) ===== */
+function resumenTop(){
+  const nm=k=>C[k].tipo+' '+C[k].n, add=(o,k,a,m)=>{(o[k]=o[k]||{k,a:0,m:0});o[k].a+=a||0;o[k].m+=m||0};
+  const N={},K={};
+  R.forEach(r=>add(N,r.sede,r.mat,r.meta));
+  Object.keys(TABHN).filter(k=>k!=='_T').forEach(k=>['S1','Q1'].forEach(t=>TABHN[k][t]&&add(K,k,TABHN[k][t][0],TABHN[k][t][1])));
+  const tot=o=>Object.values(o).reduce((t,x)=>({a:t.a+x.a,m:t.m+x.m}),{a:0,m:0});
+  const rank=o=>Object.values(o).filter(x=>x.k!=='CPB'&&x.m>0).sort((x,y)=>y.a/y.m-x.a/x.m);
+  const card=(t,l)=>`<div class="card"><h3>${t}</h3><table><thead><tr><th>Centro</th><th class="n">Lleva</th><th class="n">Meta</th><th class="n">Cumpl.</th></tr></thead><tbody>${l.map(x=>`<tr><td>${nm(x.k)}</td><td class="n">${n(x.a)}</td><td class="n">${n(x.m)}</td><td class="n"><b>${pct(x.a,x.m)}</b></td></tr>`).join('')}</tbody></table></div>`;
+  const rn=rank(N),rk=rank(K),tn=tot(N),tk=tot(K),p=R26.reduce((t,r)=>({a:t.a+r.mat,m:t.m+r.meta}),{a:0,m:0}),c26=CONT26.reduce((t,r)=>t+r.mat,0),cpb=(o)=>o.CPB?o.CPB.m:0;
+  document.querySelector('#restxt').innerHTML=`<b>Nuevos:</b> ${n(tn.a)} de ${n(tn.m)} (${pct(tn.a,tn.m)}); a la misma fecha del año pasado eran ${n(p.a)} (${pct(p.a,p.m)} de una meta de ${n(p.m)}). <b>Continuos:</b> ${n(tk.a)} de ${n(tk.m)} (${pct(tk.a,tk.m)}); el año pasado eran ${n(c26)}.`;
+  document.querySelector('#restop').innerHTML=card('Nuevos · top 3 con mayor cumplimiento',rn.slice(0,3))+card('Nuevos · 3 por impulsar',rn.slice(-3).reverse())+card('Continuos · top 3 con mayor cumplimiento',rk.slice(0,3))+card('Continuos · 3 por impulsar',rk.slice(-3).reverse());
+  document.querySelector('#resnota').textContent=`El ranking no incluye Puerto Boyacá, que tiene meta (${n(cpb(N))} nuevos y ${n(cpb(K))} continuos) y registra cero matriculados. Este resumen muestra todos los centros y no cambia con los filtros.`;
+}
+function render(){showInfo();syncFilters();kpis();continuos();ritmo();cambios();cards();charts();donut();vs26();promotores();mensual();transit();transitNum();destino();market();table();resumenTop()}
 
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-f],[data-x],[data-open],[data-close],[data-only],[data-sort],[data-area],[data-order],[data-cmp],[data-don],[data-terr]');
