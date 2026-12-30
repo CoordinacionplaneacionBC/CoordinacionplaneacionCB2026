@@ -919,7 +919,7 @@ function kpis(){
  const nm=a.filter(r=>r.meta===null),x=sum(nm);
  $('#strip').innerHTML=[[s.meta?n(Math.abs(gap)):'—',gap>=0?'faltan para la meta':'por encima de la meta'],[pct(s.mat+s.adm,s.meta),'si todos los admitidos se matriculan'],[n(s.meta/D.supuestos.conversionLeads),`leads requeridos (supuesto del libro: conversión ${d1(D.supuestos.conversionLeads*100)} %)`],[pct(s.matm,s.meta),'cumplimiento contando solo ofertas con meta']].map(v=>`<div><b>${v[0]}</b><span>${v[1]}</span></div>`).join('');
  $('#kpinote').textContent=a.length===0?'No hay ofertas con esta combinación de filtros.':(x.mat||x.adm)?`Ojo: ${n(x.mat)} matriculados y ${n(x.adm)} admitidos de esta selección están en filas sin meta.`:`${n(a.length)} filas de la matriz en la selección.`;
- $('#cmpseg').innerHTML=[['corte','Corte anterior'],['2026','Mismo día 2025']].map(([k,l])=>`<button type="button" class="seg" data-cmp="${k}" aria-pressed="${k===cmp}">${l}</button>`).join('');
+ $('#cmpseg').innerHTML=[['corte','Corte anterior'],['2026','29 dic 2025']].map(([k,l])=>`<button type="button" class="seg" data-cmp="${k}" aria-pressed="${k===cmp}">${l}</button>`).join('');
 }
 const oferta=r=>`${C[r.sede].n}: ${r.prog}${['M','N','P'].includes(r.jor)?' ('+r.jor+')':''}`;
 function cambios(){
